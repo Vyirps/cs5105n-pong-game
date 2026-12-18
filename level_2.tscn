@@ -5,6 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://d2xiobs0ydsot" path="res://ball.tscn" id="2_0e48y"]
 [ext_resource type="TileSet" path="res://pong_tileset.tres" id="3_tileset"]
 [ext_resource type="Script" path="res://moving_hazard.gd" id="4_moving"]
+[ext_resource type="PackedScene" path="res://enemy.tscn" id="5_enemy"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_lvl2"]
+vertices = PackedVector2Array(60, 48, 1092, 48, 1092, 600, 60, 600)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(60, 48, 1092, 48, 1092, 600, 60, 600)])
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1q7r8"]
 size = Vector2(1152, 20)
@@ -24,6 +30,12 @@ next_level_path = ""
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
 z_index = -1
 tile_set = ExtResource("3_tileset")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_lvl2")
+
+[node name="Enemy" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(576, 324)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

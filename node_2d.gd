@@ -1,5 +1,7 @@
 extends Node2D
 
+const SAVE_PATH := "user://save.cfg"
+
 @export var level_number := 1
 @export var target_score := 3
 @export var next_level_path := "res://level_2.tscn"
@@ -14,6 +16,8 @@ var p1_score := 0
 var p2_score := 0
 var level_complete := false
 
+var _camera: Camera2D
+var _shake_amount := 0.0
 var _sfx_player: AudioStreamPlayer
 var _music_player: AudioStreamPlayer
 var _sfx_paddle := preload("res://audio/sfx_paddle.wav")
@@ -32,10 +36,45 @@ func _ready():
 	p1_score = 0
 	p2_score = 0
 	level_complete = false
+	_load_if_continuing()
+	_setup_camera()
 	_setup_audio()
 	_apply_accessibility()
 	_build_level_tiles()
 	_update_hud()
+
+func _process(delta):
+	if _camera and _shake_amount > 0.1:
+		_camera.offset = Vector2(randf_range(-_shake_amount, _shake_amount), randf_range(-_shake_amount, _shake_amount))
+		_shake_amount = lerpf(_shake_amount, 0.0, minf(1.0, delta * 18.0))
+	elif _camera and _camera.offset != Vector2.ZERO:
+		_camera.offset = Vector2.ZERO
+		_shake_amount = 0.0
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not level_complete:
+		_save_progress(level_number, p1_score, p2_score)
+
+func _setup_camera():
+	_camera = Camera2D.new()
+	_camera.position = Vector2(576, 324)
+	add_child(_camera)
+
+func _load_if_continuing():
+	if not Engine.get_meta("load_saved", false):
+		return
+	Engine.set_meta("load_saved", false)
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK and cfg.get_value("progress", "level", 1) == level_number:
+		p1_score = cfg.get_value("progress", "p1_score", 0)
+		p2_score = cfg.get_value("progress", "p2_score", 0)
+
+func _save_progress(lvl: int, s1: int, s2: int):
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "level", lvl)
+	cfg.set_value("progress", "p1_score", s1)
+	cfg.set_value("progress", "p2_score", s2)
+	cfg.save(SAVE_PATH)
 
 func _build_level_tiles():
 	if tile_map == null:
@@ -51,22 +90,18 @@ func _build_level_tiles():
 	tile_map.set_cell(Vector2i(18, 10), 0, TILE_START)
 
 	if level_number == 1:
-		# Gentle static bumpers at top and bottom midfield
 		tile_map.set_cell(Vector2i(17, 4), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(18, 4), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(17, 16), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(18, 16), 0, TILE_BUMPER)
 	else:
-		# Tighter space: extra top/bottom walls in midfield
 		for x in range(10, 26):
 			tile_map.set_cell(Vector2i(x, 1), 0, TILE_BUMPER)
 			tile_map.set_cell(Vector2i(x, 19), 0, TILE_BUMPER)
-		# Midfield bumper blocks
 		tile_map.set_cell(Vector2i(13, 6), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(22, 6), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(13, 14), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(22, 14), 0, TILE_BUMPER)
-		# Hazard pits (amber X-tiles)
 		tile_map.set_cell(Vector2i(17, 3), 0, TILE_HAZARD)
 		tile_map.set_cell(Vector2i(18, 17), 0, TILE_HAZARD)
 
@@ -81,8 +116,11 @@ func _physics_process(_delta):
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_ESCAPE:
+			if not level_complete:
+				_save_progress(level_number, p1_score, p2_score)
 			get_tree().change_scene_to_file("res://main_menu.tscn")
 		elif event.keycode == KEY_R:
+			_save_progress(1, 0, 0)
 			get_tree().change_scene_to_file("res://node_2d.tscn")
 
 func _on_left_goal_body_entered(body):
@@ -99,21 +137,43 @@ func _on_right_goal_body_entered(body):
 
 func _check_goal_or_reset():
 	_update_hud()
+	_pop_score_label()
+	_shake(7.0)
+	_hit_stop(0.04)
 	if p1_score >= target_score or p2_score >= target_score:
 		level_complete = true
 		ball.velocity = Vector2.ZERO
 		_play_sfx(_sfx_level)
 		if next_level_path != "":
+			_save_progress(level_number + 1, 0, 0)
 			status_label.text = "Level %d Clear! Loading Level %d..." % [level_number, level_number + 1]
 			await get_tree().create_timer(1.2).timeout
 			get_tree().change_scene_to_file(next_level_path)
 		else:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 			var winner := "P1" if p1_score >= target_score else "P2"
 			status_label.text = "%s Wins! R: Restart | Esc: Menu" % winner
 	else:
+		_save_progress(level_number, p1_score, p2_score)
 		_play_sfx(_sfx_score)
 		status_label.text = ""
 		ball.reset()
+
+func _shake(amount: float):
+	_shake_amount = maxf(_shake_amount, amount)
+
+func _hit_stop(duration: float):
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+func _pop_score_label():
+	if score_label == null:
+		return
+	score_label.pivot_offset = score_label.size / 2.0
+	var tw := create_tween()
+	tw.tween_property(score_label, "scale", Vector2(1.25, 1.25), 0.08).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(score_label, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD)
 
 func _setup_audio():
 	_sfx_player = AudioStreamPlayer.new()
@@ -126,8 +186,15 @@ func _setup_audio():
 	add_child(_music_player)
 	_music_player.play()
 	if ball:
-		ball.hit_paddle.connect(func(): _play_sfx(_sfx_paddle))
-		ball.hit_wall.connect(func(): _play_sfx(_sfx_wall))
+		ball.hit_paddle.connect(func():
+			_play_sfx(_sfx_paddle)
+			_shake(4.0)
+			_hit_stop(0.03)
+		)
+		ball.hit_wall.connect(func():
+			_play_sfx(_sfx_wall)
+			_shake(2.5)
+		)
 
 func _play_sfx(stream: AudioStream):
 	if _sfx_player and stream:

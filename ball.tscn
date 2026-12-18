@@ -18,7 +18,7 @@ offset_bottom = 10.0
 
 [node name="Trail" type="CPUParticles2D" parent="."]
 z_index = -1
-amount = 14
+amount = 8
 lifetime = 0.28
 local_coords = false
 emission_shape = 1
