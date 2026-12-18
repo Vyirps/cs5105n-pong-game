@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal hit_paddle
+signal hit_wall
 
 @export var start_speed := 400.0
 @export var speed_up := 1.05
@@ -25,3 +26,5 @@ func _physics_process(delta):
 			speed *= speed_up
 			velocity = velocity.normalized() * speed
 			hit_paddle.emit()
+		else:
+			hit_wall.emit()
