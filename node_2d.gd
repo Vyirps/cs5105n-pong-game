@@ -21,6 +21,9 @@ const TILE_START := Vector2i(3, 0)
 const TILE_GOAL := Vector2i(4, 0)
 
 func _ready():
+	p1_score = 0
+	p2_score = 0
+	level_complete = false
 	_build_level_tiles()
 	_update_hud()
 
@@ -69,14 +72,14 @@ func _unhandled_input(event):
 	if level_complete and next_level_path == "" and event is InputEventKey and event.pressed and event.keycode == KEY_R:
 		get_tree().change_scene_to_file("res://node_2d.tscn")
 
-func _on_left_goal_body_entered(_body):
-	if level_complete:
+func _on_left_goal_body_entered(body):
+	if level_complete or body != ball:
 		return
 	p2_score += 1
 	_check_goal_or_reset()
 
-func _on_right_goal_body_entered(_body):
-	if level_complete:
+func _on_right_goal_body_entered(body):
+	if level_complete or body != ball:
 		return
 	p1_score += 1
 	_check_goal_or_reset()
