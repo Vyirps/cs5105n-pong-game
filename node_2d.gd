@@ -39,6 +39,7 @@ func _ready():
 	_load_if_continuing()
 	_setup_camera()
 	_setup_audio()
+	_setup_touch_controls()
 	_apply_accessibility()
 	_build_level_tiles()
 	_update_hud()
@@ -200,6 +201,26 @@ func _play_sfx(stream: AudioStream):
 	if _sfx_player and stream:
 		_sfx_player.stream = stream
 		_sfx_player.play()
+
+func _setup_touch_controls():
+	if not DisplayServer.is_touchscreen_available():
+		return
+	var hud := $HUD
+	var tex := preload("res://paddle_sprite.png")
+	var specs := [
+		["p1_up", Vector2(70, 480)],
+		["p1_down", Vector2(70, 560)],
+		["p2_up", Vector2(1042, 480)],
+		["p2_down", Vector2(1042, 560)],
+	]
+	for s in specs:
+		var btn := TouchScreenButton.new()
+		btn.texture_normal = tex
+		btn.scale = Vector2(2.0, 0.45)
+		btn.modulate = Color(1, 1, 1, 0.35)
+		btn.position = s[1]
+		btn.action = s[0]
+		hud.add_child(btn)
 
 func _apply_accessibility():
 	var large: bool = Engine.get_meta("large_text", false)
