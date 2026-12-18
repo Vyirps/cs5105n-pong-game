@@ -17,4 +17,6 @@ Week 6: AI & Enemies <br>
 <img width="1912" height="1024" alt="image" src="https://github.com/user-attachments/assets/6cbb5531-4b04-4a8e-9c5d-8f72abe9ef53" /> <br>
 Week 7: Juice, Save/Load Optimization <br>
 <img width="1913" height="1024" alt="image" src="https://github.com/user-attachments/assets/edb88e0a-3710-4a9a-a6af-3892a5fb0c40" /><br>
-Week 8: 
+Week 8: Multi-Platform Export & Team Git 
+Note: Exported as an App and through Web
+<img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/24377662-11f2-4fb6-8424-eed92bdc99c8" />
