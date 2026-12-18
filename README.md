@@ -9,3 +9,8 @@ Week 3: Levels and Difficulty  <br>
 <img width="1914" height="1027" alt="image" src="https://github.com/user-attachments/assets/174cc025-56f7-4570-b4ae-71551f3332e3" /> <br>
 Week 4: Animation and Particles <br> 
 <img width="1904" height="1026" alt="image" src="https://github.com/user-attachments/assets/4d327b9a-2240-4058-9e1e-579a7e9a4056" /> <br>
+Week 5: UI/UX & Audio <br> 
+<img width="1919" height="1020" alt="image" src="https://github.com/user-attachments/assets/e3fff4ad-e7ad-41f0-94be-848e10c5873a" /> <br>
+<img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/2d5118e7-500d-4026-85e1-0373ea1b792f" /> <br>
+<img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/d7aae6d3-f81f-415c-b5cb-0bfe970e390c" /> <br>
+Week 6:
