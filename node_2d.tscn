@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dn4abx3k1dakk" path="res://node_2d.gd" id="1_epypp"]
 [ext_resource type="PackedScene" uid="uid://c8sclgjg862lg" path="res://paddle.tscn" id="1_wtcfe"]
 [ext_resource type="PackedScene" uid="uid://d2xiobs0ydsot" path="res://ball.tscn" id="2_0e48y"]
-[ext_resource type="TileSet" path="res://pong_tileset.tres" id="3_tileset"]
+[ext_resource type="TileSet" uid="uid://dj2f5iso2lmwc" path="res://pong_tileset.tres" id="3_tileset"]
 [ext_resource type="PackedScene" path="res://enemy.tscn" id="4_enemy"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_lvl1"]
