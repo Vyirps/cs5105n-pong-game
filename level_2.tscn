@@ -6,6 +6,7 @@
 [ext_resource type="TileSet" path="res://pong_tileset.tres" id="3_tileset"]
 [ext_resource type="Script" path="res://moving_hazard.gd" id="4_moving"]
 [ext_resource type="PackedScene" path="res://enemy.tscn" id="5_enemy"]
+[ext_resource type="Texture2D" path="res://moving_hazard_sprite.png" id="6_mhazard"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_lvl2"]
 vertices = PackedVector2Array(60, 48, 1092, 48, 1092, 600, 60, 600)
@@ -25,7 +26,7 @@ size = Vector2(28, 80)
 script = ExtResource("1_epypp")
 level_number = 2
 target_score = 5
-next_level_path = ""
+next_level_path = "res://level_3.tscn"
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
 z_index = -1
@@ -62,9 +63,11 @@ offset_bottom = 76.0
 horizontal_alignment = 1
 
 [node name="Paddle1" parent="." instance=ExtResource("1_wtcfe")]
+modulate = Color(0.92, 0.32, 0.35, 1)
 position = Vector2(40, 324)
 
 [node name="Paddle2" parent="." instance=ExtResource("1_wtcfe")]
+modulate = Color(0.32, 0.58, 0.96, 1)
 position = Vector2(1112, 324)
 up_action = "p2_up"
 down_action = "p2_down"
@@ -79,21 +82,8 @@ script = ExtResource("4_moving")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MovingHazard"]
 shape = SubResource("RectangleShape2D_hazard")
 
-[node name="Visual" type="ColorRect" parent="MovingHazard"]
-offset_left = -14.0
-offset_top = -40.0
-offset_right = 14.0
-offset_bottom = 40.0
-color = Color(0.960784, 0.619608, 0.0431373, 1)
-
-[node name="Mark" type="Label" parent="MovingHazard"]
-offset_left = -14.0
-offset_top = -40.0
-offset_right = 14.0
-offset_bottom = 40.0
-horizontal_alignment = 1
-vertical_alignment = 1
-text = "X"
+[node name="Visual" type="Sprite2D" parent="MovingHazard"]
+texture = ExtResource("6_mhazard")
 
 [node name="TopWall" type="StaticBody2D" parent="."]
 

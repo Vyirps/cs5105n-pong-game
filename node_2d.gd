@@ -15,6 +15,9 @@ const SAVE_PATH := "user://save.cfg"
 var p1_score := 0
 var p2_score := 0
 var level_complete := false
+var _ready_to_proceed := false
+var _win_overlay: PanelContainer
+var _proceed_btn: Button
 
 var _camera: Camera2D
 var _shake_amount := 0.0
@@ -37,9 +40,12 @@ func _ready():
 	p2_score = 0
 	level_complete = false
 	_load_if_continuing()
+	_setup_vs_ai()
 	_setup_camera()
 	_setup_audio()
 	_setup_touch_controls()
+	_setup_table_lines()
+	_setup_hud_style()
 	_apply_accessibility()
 	_build_level_tiles()
 	_update_hud()
@@ -55,6 +61,12 @@ func _process(delta):
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not level_complete:
 		_save_progress(level_number, p1_score, p2_score)
+
+func _setup_vs_ai():
+	var p2 := get_node_or_null("Paddle2")
+	if p2 and Engine.get_meta("vs_ai", false):
+		p2.is_ai = true
+		p2.ai_speed_factor = 0.65 if level_number == 1 else (0.80 if level_number == 2 else 0.92)
 
 func _setup_camera():
 	_camera = Camera2D.new()
@@ -75,6 +87,7 @@ func _save_progress(lvl: int, s1: int, s2: int):
 	cfg.set_value("progress", "level", lvl)
 	cfg.set_value("progress", "p1_score", s1)
 	cfg.set_value("progress", "p2_score", s2)
+	cfg.set_value("progress", "vs_ai", Engine.get_meta("vs_ai", false))
 	cfg.save(SAVE_PATH)
 
 func _build_level_tiles():
@@ -95,7 +108,7 @@ func _build_level_tiles():
 		tile_map.set_cell(Vector2i(18, 4), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(17, 16), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(18, 16), 0, TILE_BUMPER)
-	else:
+	elif level_number == 2:
 		for x in range(10, 26):
 			tile_map.set_cell(Vector2i(x, 1), 0, TILE_BUMPER)
 			tile_map.set_cell(Vector2i(x, 19), 0, TILE_BUMPER)
@@ -105,6 +118,14 @@ func _build_level_tiles():
 		tile_map.set_cell(Vector2i(22, 14), 0, TILE_BUMPER)
 		tile_map.set_cell(Vector2i(17, 3), 0, TILE_HAZARD)
 		tile_map.set_cell(Vector2i(18, 17), 0, TILE_HAZARD)
+	else:
+		for x in range(8, 28):
+			tile_map.set_cell(Vector2i(x, 1), 0, TILE_BUMPER)
+			tile_map.set_cell(Vector2i(x, 19), 0, TILE_BUMPER)
+		for pos in [Vector2i(12, 5), Vector2i(23, 5), Vector2i(12, 15), Vector2i(23, 15)]:
+			tile_map.set_cell(pos, 0, TILE_BUMPER)
+		for pos in [Vector2i(17, 3), Vector2i(18, 3), Vector2i(17, 17), Vector2i(18, 17)]:
+			tile_map.set_cell(pos, 0, TILE_HAZARD)
 
 func _physics_process(_delta):
 	if level_complete or tile_map == null or ball == null:
@@ -116,7 +137,9 @@ func _physics_process(_delta):
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_ESCAPE:
+		if _ready_to_proceed and event.keycode == KEY_SPACE:
+			_on_proceed_pressed()
+		elif event.keycode == KEY_ESCAPE:
 			if not level_complete:
 				_save_progress(level_number, p1_score, p2_score)
 			get_tree().change_scene_to_file("res://main_menu.tscn")
@@ -145,20 +168,88 @@ func _check_goal_or_reset():
 		level_complete = true
 		ball.velocity = Vector2.ZERO
 		_play_sfx(_sfx_level)
+		var winner_num := 1 if p1_score >= target_score else 2
 		if next_level_path != "":
 			_save_progress(level_number + 1, 0, 0)
-			status_label.text = "Level %d Clear! Loading Level %d..." % [level_number, level_number + 1]
-			await get_tree().create_timer(1.2).timeout
-			get_tree().change_scene_to_file(next_level_path)
+			_show_win_screen("Player %d has won Level %d!" % [winner_num, level_number], "Press Space to Proceed")
 		else:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-			var winner := "P1" if p1_score >= target_score else "P2"
-			status_label.text = "%s Wins! R: Restart | Esc: Menu" % winner
+			_show_win_screen("Player %d has won the game!" % winner_num, "Press Space to Exit to Menu")
 	else:
 		_save_progress(level_number, p1_score, p2_score)
 		_play_sfx(_sfx_score)
 		status_label.text = ""
 		ball.reset()
+
+func _show_win_screen(title_text: String, btn_text: String):
+	_win_overlay = PanelContainer.new()
+	_win_overlay.position = Vector2(356, 204)
+	_win_overlay.size = Vector2(440, 240)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.135, 0.135, 0.94)
+	style.border_color = Color(0.898, 0.753, 0.482, 0.85)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(24)
+	_win_overlay.add_theme_stylebox_override("panel", style)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	_win_overlay.add_child(vbox)
+
+	var lbl := Label.new()
+	lbl.text = title_text
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 26 if Engine.get_meta("large_text", false) else 22)
+	vbox.add_child(lbl)
+
+	_proceed_btn = Button.new()
+	_proceed_btn.text = btn_text
+	_proceed_btn.disabled = true
+	_proceed_btn.pressed.connect(_on_proceed_pressed)
+	vbox.add_child(_proceed_btn)
+
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0
+	bar.max_value = 100.0
+	bar.value = 0.0
+	bar.show_percentage = false
+	vbox.add_child(bar)
+
+	$HUD.add_child(_win_overlay)
+	_spawn_confetti()
+	var tw := create_tween()
+	tw.tween_property(bar, "value", 100.0, 0.7)
+	tw.finished.connect(func():
+		_ready_to_proceed = true
+		_proceed_btn.disabled = false
+	)
+
+func _spawn_confetti():
+	var p := CPUParticles2D.new()
+	p.position = Vector2(576, 260)
+	p.emitting = true
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 48
+	p.lifetime = 1.6
+	p.spread = 180.0
+	p.initial_velocity_min = 180.0
+	p.initial_velocity_max = 380.0
+	p.gravity = Vector2(0, 420)
+	p.scale_amount_min = 5.0
+	p.scale_amount_max = 9.0
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0.898, 0.753, 0.482), Color(0.92, 0.32, 0.35), Color(0.32, 0.58, 0.96), Color(0.337, 0.714, 0.761)])
+	p.color_initial_ramp = grad
+	$HUD.add_child(p)
+
+func _on_proceed_pressed():
+	if not _ready_to_proceed:
+		return
+	var target := next_level_path if next_level_path != "" else "res://main_menu.tscn"
+	get_tree().change_scene_to_file(target)
 
 func _shake(amount: float):
 	_shake_amount = maxf(_shake_amount, amount)
@@ -222,15 +313,68 @@ func _setup_touch_controls():
 		btn.action = s[0]
 		hud.add_child(btn)
 
+func _setup_table_lines():
+	var lines := [
+		[Vector2(24, 20), Vector2(1104, 6), Color(0.88, 0.92, 0.94, 0.35)],
+		[Vector2(24, 622), Vector2(1104, 6), Color(0.88, 0.92, 0.94, 0.35)],
+		[Vector2(24, 322), Vector2(1104, 4), Color(0.88, 0.92, 0.94, 0.18)],
+		[Vector2(574, 20), Vector2(4, 608), Color(0.95, 0.97, 1.0, 0.3)],
+	]
+	for l in lines:
+		var r := ColorRect.new()
+		r.position = l[0]
+		r.size = l[1]
+		r.color = l[2]
+		r.z_index = 0
+		add_child(r)
+
+func _setup_hud_style():
+	var hud := $HUD
+	var pstyle := StyleBoxFlat.new()
+	pstyle.bg_color = Color(0.055, 0.135, 0.135, 0.9)
+	pstyle.border_color = Color(0.898, 0.753, 0.482, 0.8)
+	pstyle.set_border_width_all(2)
+	pstyle.set_corner_radius_all(12)
+	pstyle.set_content_margin_all(8)
+
+	if level_label:
+		var top_pill := PanelContainer.new()
+		top_pill.position = Vector2(436, 8)
+		top_pill.size = Vector2(280, 40)
+		top_pill.add_theme_stylebox_override("panel", pstyle)
+		hud.add_child(top_pill)
+		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level_label.reparent(top_pill)
+
+	if score_label:
+		var bot_pill := PanelContainer.new()
+		bot_pill.position = Vector2(496, 598)
+		bot_pill.size = Vector2(160, 42)
+		bot_pill.add_theme_stylebox_override("panel", pstyle)
+		hud.add_child(bot_pill)
+		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		score_label.reparent(bot_pill)
+
+	var hint := Label.new()
+	hint.text = "Esc: Menu | R: Restart"
+	hint.position = Vector2(28, 16)
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", Color(0.7, 0.78, 0.88, 0.85))
+	hud.add_child(hint)
+
 func _apply_accessibility():
+	var arcade_font := SystemFont.new()
+	arcade_font.font_names = PackedStringArray(["Bahnschrift", "Consolas", "Segoe UI"])
+	arcade_font.font_weight = 700
 	var large: bool = Engine.get_meta("large_text", false)
-	var sz := 28 if large else 18
+	var sz := 28 if large else 20
 	var col := Color(1, 1, 1, 1) if large else Color(0.886, 0.91, 0.941, 1)
 	for lbl in [level_label, score_label, status_label]:
 		if lbl:
+			lbl.add_theme_font_override("font", arcade_font)
 			lbl.add_theme_font_size_override("font_size", sz)
 			lbl.add_theme_color_override("font_color", col)
-			lbl.add_theme_constant_override("outline_size", 4 if large else 2)
+			lbl.add_theme_constant_override("outline_size", 4 if large else 3)
 			lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 
 func _update_hud():

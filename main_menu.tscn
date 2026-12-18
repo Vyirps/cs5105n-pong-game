@@ -2,54 +2,91 @@
 
 [ext_resource type="Script" path="res://main_menu.gd" id="1_menu"]
 [ext_resource type="AudioStream" path="res://audio/music_loop.wav" id="2_music"]
+[ext_resource type="Texture2D" path="res://paddle_sprite.png" id="3_paddle"]
+[ext_resource type="Texture2D" path="res://ball_sprite.png" id="4_ball"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
-bg_color = Color(0.18, 0.22, 0.30, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.055, 0.135, 0.135, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.22, 0.74, 0.97, 0.6)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
+border_color = Color(0.898, 0.753, 0.482, 0.75)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue"]
+bg_color = Color(0.165, 0.235, 0.365, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.686, 0.937, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start"]
+bg_color = Color(0.145, 0.275, 0.31, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.337, 0.714, 0.761, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit"]
+bg_color = Color(0.28, 0.16, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.878, 0.424, 0.459, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
-bg_color = Color(0.24, 0.30, 0.42, 1)
+bg_color = Color(0.22, 0.31, 0.45, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.22, 0.74, 0.97, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
-bg_color = Color(0.12, 0.15, 0.21, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.96, 0.62, 0.04, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
+border_color = Color(0.898, 0.753, 0.482, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -67,60 +104,154 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.118, 0.141, 0.188, 1)
+color = Color(0.082, 0.215, 0.208, 1)
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="TableBorderTop" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 1128.0
+offset_bottom = 26.0
+color = Color(0.88, 0.92, 0.94, 0.45)
+
+[node name="TableBorderBottom" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 622.0
+offset_right = 1128.0
+offset_bottom = 628.0
+color = Color(0.88, 0.92, 0.94, 0.45)
+
+[node name="TableCenterLine" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 322.0
+offset_right = 1128.0
+offset_bottom = 326.0
+color = Color(0.88, 0.92, 0.94, 0.22)
+
+[node name="TableNet" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 574.0
+offset_top = 20.0
+offset_right = 578.0
+offset_bottom = 628.0
+color = Color(0.95, 0.97, 1.0, 0.4)
+
+[node name="DecorLeftPaddle" type="TextureRect" parent="."]
+modulate = Color(0.92, 0.32, 0.35, 0.85)
+layout_mode = 0
+offset_left = 52.0
+offset_top = 264.0
+offset_right = 72.0
+offset_bottom = 384.0
+texture = ExtResource("3_paddle")
+
+[node name="DecorRightPaddle" type="TextureRect" parent="."]
+modulate = Color(0.32, 0.58, 0.96, 0.85)
+layout_mode = 0
+offset_left = 1080.0
+offset_top = 264.0
+offset_right = 1100.0
+offset_bottom = 384.0
+texture = ExtResource("3_paddle")
+
+[node name="DecorBall" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 180.0
+offset_right = 244.0
+offset_bottom = 204.0
+texture = ExtResource("4_ball")
+
+[node name="Card" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -150.0
-offset_right = 180.0
-offset_bottom = 150.0
+offset_left = -210.0
+offset_top = -185.0
+offset_right = 210.0
+offset_bottom = 185.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 14
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="VBox"]
+[node name="TitleLabel" type="Label" parent="Card/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.898, 0.753, 0.482, 1)
+theme_override_font_sizes/font_size = 48
 text = "PONG"
 horizontal_alignment = 1
 
-[node name="ContinueButton" type="Button" parent="VBox"]
+[node name="SubtitleLabel" type="Label" parent="Card/VBox"]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_colors/font_color = Color(0.337, 0.714, 0.761, 1)
+text = "2-Player Arcade Rally"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Card/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_continue")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
 text = "Continue"
 
-[node name="StartButton" type="Button" parent="VBox"]
+[node name="StartButton" type="Button" parent="Card/VBox"]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/normal = SubResource("StyleBoxFlat_start")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
-text = "Start"
+text = "Start 2-Player"
 
-[node name="AccessToggle" type="CheckButton" parent="VBox"]
+[node name="VsAIButton" type="Button" parent="Card/VBox"]
 layout_mode = 2
-text = "Large High-Contrast Text"
-
-[node name="QuitButton" type="Button" parent="VBox"]
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/normal = SubResource("StyleBoxFlat_continue")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+text = "Play vs AI"
+
+[node name="QuitButton" type="Button" parent="Card/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_quit")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 text = "Quit"
+
+[node name="ControlsHint" type="Label" parent="Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.639, 0.722, 1)
+theme_override_font_sizes/font_size = 13
+text = "P1: W / S   |   P2: Up / Down"
+horizontal_alignment = 1
+
+[node name="CreditLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -56.0
+offset_right = 220.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.58, 0.639, 0.722, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "Made by Cedrick Andrei Matias"
+horizontal_alignment = 1
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_music")
 autoplay = true
 bus = &"Music"
 
-[connection signal="pressed" from="VBox/ContinueButton" to="." method="_on_continue_button_pressed"]
-[connection signal="pressed" from="VBox/StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="toggled" from="VBox/AccessToggle" to="." method="_on_access_toggle_toggled"]
-[connection signal="pressed" from="VBox/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="pressed" from="Card/VBox/ContinueButton" to="." method="_on_continue_button_pressed"]
+[connection signal="pressed" from="Card/VBox/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="Card/VBox/VsAIButton" to="." method="_on_vs_ai_button_pressed"]
+[connection signal="pressed" from="Card/VBox/QuitButton" to="." method="_on_quit_button_pressed"]

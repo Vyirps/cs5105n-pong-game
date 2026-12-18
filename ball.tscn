@@ -1,20 +1,19 @@
 [gd_scene format=3 uid="uid://d2xiobs0ydsot"]
 
 [ext_resource type="Script" uid="uid://cb8gmtgj1fbvo" path="res://ball.gd" id="1_x8fbi"]
+[ext_resource type="Texture2D" path="res://ball_sprite.png" id="2_ball_sprite"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1q7r8"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_ball"]
+radius = 10.0
 
 [node name="Ball" type="CharacterBody2D" unique_id=1721303106]
 script = ExtResource("1_x8fbi")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2105009153]
-shape = SubResource("RectangleShape2D_1q7r8")
+shape = SubResource("CircleShape2D_ball")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1859207518]
-offset_left = -10.0
-offset_top = -10.0
-offset_right = 10.0
-offset_bottom = 10.0
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1859207518]
+texture = ExtResource("2_ball_sprite")
 
 [node name="Trail" type="CPUParticles2D" parent="."]
 z_index = -1

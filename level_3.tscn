@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dn4abx3k1dakk" path="res://node_2d.gd" id="1_epypp"]
+[ext_resource type="PackedScene" uid="uid://c8sclgjg862lg" path="res://paddle.tscn" id="1_wtcfe"]
+[ext_resource type="PackedScene" uid="uid://d2xiobs0ydsot" path="res://ball.tscn" id="2_0e48y"]
+[ext_resource type="TileSet" path="res://pong_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://moving_hazard.gd" id="4_moving"]
+[ext_resource type="PackedScene" path="res://enemy.tscn" id="5_enemy"]
+[ext_resource type="Texture2D" path="res://moving_hazard_sprite.png" id="6_mhazard"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_lvl3"]
+vertices = PackedVector2Array(60, 48, 1092, 48, 1092, 600, 60, 600)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(60, 48, 1092, 48, 1092, 600, 60, 600)])
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1q7r8"]
+size = Vector2(1152, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7kbio"]
+size = Vector2(60, 700)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard"]
+size = Vector2(28, 80)
+
+[node name="Level3" type="Node2D"]
+script = ExtResource("1_epypp")
+level_number = 3
+target_score = 5
+next_level_path = ""
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("3_tileset")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_lvl3")
+
+[node name="Enemy" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(576, 324)
+patrol_speed = 140.0
+chase_speed = 185.0
+attack_cooldown = 0.75
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="LevelLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 320.0
+offset_bottom = 40.0
+text = "Level 3  (First to 5)"
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+offset_left = 476.0
+offset_top = 12.0
+offset_right = 676.0
+offset_bottom = 44.0
+horizontal_alignment = 1
+text = "0  -  0"
+
+[node name="StatusLabel" type="Label" parent="HUD"]
+offset_left = 376.0
+offset_top = 48.0
+offset_right = 776.0
+offset_bottom = 76.0
+horizontal_alignment = 1
+
+[node name="Paddle1" parent="." instance=ExtResource("1_wtcfe")]
+modulate = Color(0.92, 0.32, 0.35, 1)
+position = Vector2(40, 324)
+speed = 680.0
+
+[node name="Paddle2" parent="." instance=ExtResource("1_wtcfe")]
+modulate = Color(0.32, 0.58, 0.96, 1)
+position = Vector2(1112, 324)
+speed = 680.0
+up_action = "p2_up"
+down_action = "p2_down"
+
+[node name="Ball" parent="." instance=ExtResource("2_0e48y")]
+position = Vector2(576, 324)
+
+[node name="MovingHazardLeft" type="StaticBody2D" parent="."]
+position = Vector2(380, 220)
+script = ExtResource("4_moving")
+move_speed = 210.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MovingHazardLeft"]
+shape = SubResource("RectangleShape2D_hazard")
+
+[node name="Visual" type="Sprite2D" parent="MovingHazardLeft"]
+texture = ExtResource("6_mhazard")
+
+[node name="MovingHazardRight" type="StaticBody2D" parent="."]
+position = Vector2(772, 428)
+script = ExtResource("4_moving")
+move_speed = 210.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MovingHazardRight"]
+shape = SubResource("RectangleShape2D_hazard")
+
+[node name="Visual" type="Sprite2D" parent="MovingHazardRight"]
+texture = ExtResource("6_mhazard")
+
+[node name="TopWall" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall"]
+position = Vector2(576, 0)
+shape = SubResource("RectangleShape2D_1q7r8")
+
+[node name="BottomWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 658)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall"]
+position = Vector2(576, 0)
+shape = SubResource("RectangleShape2D_1q7r8")
+
+[node name="LeftGoal" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftGoal"]
+position = Vector2(-25, 324)
+shape = SubResource("RectangleShape2D_7kbio")
+
+[node name="Right Goal" type="Area2D" parent="."]
+position = Vector2(1202, 324)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Right Goal"]
+position = Vector2(-25, 0)
+shape = SubResource("RectangleShape2D_7kbio")
+
+[connection signal="body_entered" from="LeftGoal" to="." method="_on_left_goal_body_entered"]
+[connection signal="body_entered" from="Right Goal" to="." method="_on_right_goal_body_entered"]
