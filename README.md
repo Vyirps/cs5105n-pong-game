@@ -15,3 +15,6 @@ Week 5: UI/UX & Audio <br>
 <img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/d7aae6d3-f81f-415c-b5cb-0bfe970e390c" /> <br>
 Week 6: AI & Enemies <br>
 <img width="1912" height="1024" alt="image" src="https://github.com/user-attachments/assets/6cbb5531-4b04-4a8e-9c5d-8f72abe9ef53" /> <br>
+Week 7: Juice, Save/Load Optimization <br>
+<img width="1913" height="1024" alt="image" src="https://github.com/user-attachments/assets/edb88e0a-3710-4a9a-a6af-3892a5fb0c40" /><br>
+Week 8: 
