@@ -13,4 +13,5 @@ Week 5: UI/UX & Audio <br>
 <img width="1919" height="1020" alt="image" src="https://github.com/user-attachments/assets/e3fff4ad-e7ad-41f0-94be-848e10c5873a" /> <br>
 <img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/2d5118e7-500d-4026-85e1-0373ea1b792f" /> <br>
 <img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/d7aae6d3-f81f-415c-b5cb-0bfe970e390c" /> <br>
-Week 6:
+Week 6: AI & Enemies <br>
+<img width="1912" height="1024" alt="image" src="https://github.com/user-attachments/assets/6cbb5531-4b04-4a8e-9c5d-8f72abe9ef53" /> <br>
